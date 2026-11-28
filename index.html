@@ -129,7 +129,7 @@ td.au{white-space:nowrap;font-size:10px}
 .lk{width:400px}
 .lkbox{background:#fff;border:1px solid #000;box-shadow:0 0 22px #000;margin-top:16px}
 .lkbox h3{margin:0;background:linear-gradient(#444,#111);color:#fff;font:bold 11px Verdana;text-transform:uppercase;padding:6px 10px;border-bottom:2px solid #c00;letter-spacing:.5px}
-.lkbox form{padding:16px}
+.lkbox .lkform{padding:16px}
 .lkbox label{display:block;font:bold 10px Verdana;text-transform:uppercase;color:#555;margin-bottom:4px}
 .lkbox input{width:100%;font:13px Verdana;padding:5px;border:1px solid #888;margin-bottom:10px}
 .lkbox .btn{cursor:pointer;font-size:11px;padding:5px 12px}
@@ -143,12 +143,12 @@ td.au{white-space:nowrap;font-size:10px}
     <div id="logo" style="text-align:center">HipHop<span>DX</span><small>The Archive &middot; 2009 Edition</small></div>
     <div class="lkbox">
       <h3>Members Login</h3>
-      <form id="lkf" autocomplete="off">
+      <div id="lkf" class="lkform">
         <label for="pw">Password</label>
-        <input id="pw" type="password" autofocus>
-        <button class="btn" type="submit">Enter The Archive &raquo;</button>
+        <input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn" type="button" id="lkbtn">Enter The Archive &raquo;</button>
         <div id="lkmsg"></div>
-      </form>
+      </div>
     </div>
     <p class="lkft">Private archive &middot; 2,795 articles &middot; Password required</p>
   </div>
@@ -394,25 +394,29 @@ return {sha,pbkdf2,chacha}}
   const msg=t=>document.getElementById('lkmsg').textContent=t;
   const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const hex=u=>Array.from(u,x=>x.toString(16).padStart(2,'0')).join('');
-  document.getElementById('lkf').addEventListener('submit',e=>{
-    e.preventDefault();msg('Unlocking...');
+  let busy=false;
+  function unlock(){
+    if(busy)return;busy=true;msg('Unlocking...');
     setTimeout(async()=>{
       try{
         const D=dxSha(),E=JSON.parse(document.getElementById('enc').textContent);
         const key=D.pbkdf2(new TextEncoder().encode(document.getElementById('pw').value.replace(/\s+/g,'').toLowerCase()),b64(E.s),E.n);
         const tag=new TextEncoder().encode('dx-check'),kc=new Uint8Array(key.length+tag.length);kc.set(key);kc.set(tag,key.length);
-        if(hex(D.sha(kc))!==E.k){msg('Wrong password. Try again.');document.getElementById('pw').select();return}
+        if(hex(D.sha(kc))!==E.k){busy=false;msg('Wrong password. Try again.');document.getElementById('pw').select();return}
         const gz=D.chacha(key,b64(E.i),b64(E.c));
         let txt;
-        try{txt=new TextDecoder().decode(dxInflate(gz))}catch(err){msg('Password accepted, but the archive could not be unpacked in this browser ('+err.message+'). Try Chrome.');return}
+        try{txt=new TextDecoder().decode(dxInflate(gz))}catch(err){busy=false;msg('Password accepted, but the archive could not be unpacked in this browser ('+err.message+'). Try Chrome.');return}
         window.__DX=JSON.parse(txt);
         document.getElementById('lock').remove();
         document.getElementById('wrap').classList.remove('hide');
         const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.appendChild(s);
         document.getElementById('app').remove();document.getElementById('enc').remove();
-      }catch(err){msg('Password accepted, but the archive failed to open: '+err.message+'. Try refreshing, or open it in Chrome.')}
+      }catch(err){busy=false;msg('Password accepted, but the archive failed to open: '+err.message+'. Try refreshing, or open it in Chrome.')}
     },30);
-  });
+  }
+  document.getElementById('lkbtn').addEventListener('click',unlock);
+  document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter'||e.keyCode===13){e.preventDefault();unlock()}});
+  try{document.getElementById('pw').focus()}catch(e){}
 })();
 </script>
 </body>
