@@ -1,6 +1,6 @@
 # DX Archive
 
-A password-protected personal archive of HipHopDX articles by Jake Paine, Omar Burgess, Justin "The Company Man" Hunte, Kathy Iandoli and Michael Trampe (2007–2020), styled after the site's 2009 look.
+A password-protected personal archive of HipHopDX articles by Andres Tardio, Jake Paine, Omar Burgess, Justin "The Company Man" Hunte, Kathy Iandoli and Michael Trampe (2007–2020), styled after the site's 2009 look.
 
 **View it:** https://producerwhisperer.github.io/dx-archive/
 
